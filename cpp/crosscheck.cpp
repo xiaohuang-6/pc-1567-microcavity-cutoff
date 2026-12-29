@@ -223,9 +223,23 @@ int main() {
     double k_slope_erf_60 = std::sqrt(2.0 * M_PH * ALPHA_V * h_slope_erf_60 * 1.0e-9) / HBAR * 1.0e-6;
     double k_slope_tanh_60 = std::sqrt(2.0 * M_PH * ALPHA_V * h_slope_tanh_60 * 1.0e-9) / HBAR * 1.0e-6;
 
-    // T4 checks (single-wall complex Riccati/TMM reflection & absorption)
+    // T4 checks (single-wall complex Riccati/TMM reflection & absorption + Revision 1 analytical anchors)
     double zeno_1pct_k3p5 = single_wall_zeno_loss(3.5, 40.0, 0.01, sigma_w);
     double zeno_50pct_k3p5 = single_wall_zeno_loss(3.5, 40.0, 0.50, sigma_w);
+    auto k_c_of = [](double ddc_nm, double q = Q_MODE, double lam_nm = 583.0) {
+        double d0 = q * (lam_nm * 1.0e-9) / (2.0 * N_DYE);
+        double mph = PI * HBAR * q * N_DYE / (d0 * C0);
+        double av = mph * (C0 / N_DYE) * (C0 / N_DYE) / d0;
+        return std::sqrt(2.0 * mph * av * ddc_nm * 1.0e-9) / HBAR * 1.0e-6;
+    };
+    double kc_15 = k_c_of(15.0);
+    double kc_18 = k_c_of(18.0);
+    double kc_20 = k_c_of(20.0);
+    double kc_35 = k_c_of(35.0);
+    double kc_45 = k_c_of(45.0);
+    double gw_30ppm_ns = (-std::log(1.0 - 30.0e-6) / T_RT) * 1.0e-9;
+    double kl_q8_k25 = k_c_of(25.0, 8.0, 583.0);
+    double kl_q8_k27 = k_c_of(27.0, 8.0, 583.0);
 
     // T5 checks (independent deterministic 2D symplectic billiard)
     double b25_2p8 = billiard_surv_rel(2.8, 25.0, sigma_w);
@@ -261,7 +275,15 @@ int main() {
               << "  },\n"
               << "  \"t4\": {\n"
               << "    \"zeno_1pct_k3p5_loss\": " << zeno_1pct_k3p5 << ",\n"
-              << "    \"zeno_50pct_k3p5_loss\": " << zeno_50pct_k3p5 << "\n"
+              << "    \"zeno_50pct_k3p5_loss\": " << zeno_50pct_k3p5 << ",\n"
+              << "    \"kc_15nm_um_inv\": " << kc_15 << ",\n"
+              << "    \"kc_18nm_um_inv\": " << kc_18 << ",\n"
+              << "    \"kc_20nm_um_inv\": " << kc_20 << ",\n"
+              << "    \"kc_35nm_um_inv\": " << kc_35 << ",\n"
+              << "    \"kc_45nm_um_inv\": " << kc_45 << ",\n"
+              << "    \"kurtscheid_30ppm_gamma_w_ns_inv\": " << gw_30ppm_ns << ",\n"
+              << "    \"kleebank_q8_k25nm_um_inv\": " << kl_q8_k25 << ",\n"
+              << "    \"kleebank_q8_k27nm_um_inv\": " << kl_q8_k27 << "\n"
               << "  },\n"
               << "  \"t5\": {\n"
               << "    \"surv_rel_25nm_k2p8\": " << b25_2p8 << ",\n"

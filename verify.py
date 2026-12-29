@@ -180,6 +180,29 @@ def verify_bundle(
         raise AssertionError("T4 Zeno reflection check failed")
     if float(s4["zeno_k3p5_R_50pct"]) <= 0.0:
         raise AssertionError("T4 non-positive Zeno reflectance")
+    # Revision 1 checks: dD_c sensitivity envelope & out-of-sample tests
+    if not (2.10 < float(s4["dDc_15_to_35_k35_60_min"]) < 2.50):
+        raise AssertionError(f"T4 dDc=15 nm k_min out of expected range: {s4['dDc_15_to_35_k35_60_min']}")
+    if not (3.30 < float(s4["dDc_15_to_35_k35_60_max"]) < 3.70):
+        raise AssertionError(f"T4 dDc=35 nm k_max out of expected range: {s4['dDc_15_to_35_k35_60_max']}")
+    if float(s4["norm_plateau_max_half_rel_span_pct"]) >= 6.0:
+        raise AssertionError(f"T4 normalized plateau span too wide: {s4['norm_plateau_max_half_rel_span_pct']}")
+    if s4["kurtscheid_30ppm_hits"] != 0 or float(s4["kurtscheid_30ppm_gamma_w_ns_inv"]) >= 3.0:
+        raise AssertionError("T4 Kurtscheid 30 ppm actual loss should not trigger Gamma_th")
+    if float(s4["kurtscheid_30ppm_shortfall_vs_Gamma_th"]) <= 8.0:
+        raise AssertionError("T4 Kurtscheid 30 ppm shortfall unexpectedly small")
+    if float(s4["oos_kurt18_resid_pct"]) >= -10.0 or float(s4["oos_kurt20_resid_pct"]) >= -5.0:
+        raise AssertionError("T4 Kurtscheid 18/20 nm out-of-sample residual unexpectedly small")
+    if float(s4["oos_vretenar45_resid_pct"]) <= 20.0:
+        raise AssertionError("T4 Vretenar 45 nm out-of-sample residual unexpectedly small")
+    if s4["dDc_18nm_k23nm_um_inv"] is None or float(s4["dDc_18nm_k23nm_um_inv"]) >= 2.85:
+        raise AssertionError("T4 dDc=18 nm should trigger below 2.85 um^-1 at dD_max=23 nm (tension with Fig. S2D)")
+    if s4["oos_kleebank_dDc25_k_um_inv"] is None or not (2.55 < float(s4["oos_kleebank_dDc25_k_um_inv"]) < 2.95):
+        raise AssertionError(f"T4 Kleebank q=8 dDc=25 nm prediction out of range: {s4['oos_kleebank_dDc25_k_um_inv']}")
+    dw = t4["out_of_sample_tests"]["kurtscheid_2020_doublewell_q11_15nm"]
+    for dk, dv in dw.items():
+        if dv["k_cut_um_inv"] is not None:
+            raise AssertionError(f"T4 Kurtscheid double-well (15 nm) unexpectedly cut at {dk}")
 
     # --- Theorem 5 checks ---
     s5 = t5["summary"]
@@ -193,10 +216,20 @@ def verify_bundle(
         raise AssertionError("T5 hypothesis matrix incomplete")
     if float(s5["anisotropy_ratio_50ps"]) <= 1.0 or float(s5["anisotropy_ratio_50ps"]) > float(s5["ideal_separable_square_ratio"]) + 0.1:
         raise AssertionError("T5 anisotropy ratio out of physical bounds")
+    # Revision 1 2D sensitivity & dD_c-independent corner-mixing circularity
+    d15_lo = float(s5["dDc_15nm_k50_35_60_range"][0])
+    d35_hi = float(s5["dDc_35nm_k50_35_60_range"][1])
+    if not (2.15 < d15_lo < 2.60) or not (3.35 < d35_hi < 4.10):
+        raise AssertionError(f"T5 dDc 15-35 nm k50 range unexpected: {d15_lo}, {d35_hi}")
+    for row in t5["dDc_sensitivity_2d"]:
+        if row["norm_k50_over_kc_min"] < 0.93 or row["norm_k50_over_kc_max"] > 1.25:
+            raise AssertionError(f"T5 normalized k50/kc out of bounds for dDc={row['dD_c_nm']}")
+    if float(s5["dDc_aniso_50ps_min"]) <= 1.0 or float(s5["dDc_aniso_50ps_max"]) >= 1.32:
+        raise AssertionError(f"T5 anisotropy by dDc out of bounds: {s5['dDc_aniso_50ps_min']}, {s5['dDc_aniso_50ps_max']}")
 
     # --- Dynamic audit checks (recompute flagged booleans directly!) ---
     calc_entries = aud["checked_by_calculation"]
-    if len(calc_entries) < 12:
+    if len(calc_entries) < 14:
         raise AssertionError("Audit too few checked_by_calculation entries")
     recomp_flags = 0
     for item in calc_entries:
@@ -214,7 +247,7 @@ def verify_bundle(
         raise AssertionError("Audit count mismatch")
     if len(aud["manual_reading_only"]) != int(aud["counts"]["manual_reading_only"]):
         raise AssertionError("Audit manual count mismatch")
-    if recomp_flags < 4:
+    if recomp_flags < 6:
         raise AssertionError("Audit unexpectedly low number of dynamic flags")
 
     # --- Cross-check Python vs ISO C++17 ---
@@ -241,9 +274,17 @@ def verify_bundle(
         rel_err(t3["profiles"][-1]["h_slope_tanh_nm"], cpp["t3"]["h_slope_tanh_60nm"]),
         rel_err(t3["profiles"][-1]["k_slope_tanh_um_inv"], cpp["t3"]["k_slope_tanh_60nm"]),
     )
+    ddc_map = {r["dD_c_nm"]: r for r in t4["dDc_sensitivity_envelope"]["summary_rows"]}
     t4_err = max(
         rel_err(float(s4["zeno_k3p5_loss_1pct"]), cpp["t4"]["zeno_1pct_k3p5_loss"]),
         rel_err(float(s4["zeno_k3p5_loss_50pct"]), cpp["t4"]["zeno_50pct_k3p5_loss"]),
+        rel_err(float(ddc_map[15.0]["k_c_analytic_um_inv"]), cpp["t4"]["kc_15nm_um_inv"]),
+        rel_err(float(ddc_map[18.0]["k_c_analytic_um_inv"]), cpp["t4"]["kc_18nm_um_inv"]),
+        rel_err(float(ddc_map[20.0]["k_c_analytic_um_inv"]), cpp["t4"]["kc_20nm_um_inv"]),
+        rel_err(float(ddc_map[35.0]["k_c_analytic_um_inv"]), cpp["t4"]["kc_35nm_um_inv"]),
+        rel_err(float(ddc_map[45.0]["k_c_analytic_um_inv"]), cpp["t4"]["kc_45nm_um_inv"]),
+        rel_err(float(s4["kurtscheid_30ppm_gamma_w_ns_inv"]), cpp["t4"]["kurtscheid_30ppm_gamma_w_ns_inv"]),
+        rel_err(float(t4["out_of_sample_tests"]["kleebank_2025_q8_27nm"]["dDc_25nm_from_Busley"]["k_bar_27nm_um_inv"]), cpp["t4"]["kleebank_q8_k27nm_um_inv"]),
     )
     if t1_err >= 1e-13:
         raise AssertionError(f"C++ T1 error {t1_err}")
@@ -283,8 +324,10 @@ def verify_bundle(
         "t2_m1_k3_max_over_baseline": f"{float(s2['m1_k3_max_over_baseline']):.4f}",
         "t3_erf_slope_drop_pct": f"{float(s3['k_slope_erf_25_to_60_drop_pct']):.2f}",
         "t4_height_1pct_range": f"[{s4['height_1pct_k_min']:.4f}, {s4['height_1pct_k_max']:.4f}]",
+        "t4_dDc_15_35_range": f"[{s4['dDc_15_to_35_k35_60_min']:.4f}, {s4['dDc_15_to_35_k35_60_max']:.4f}]",
         "t4_kurtscheid_ramp_range": f"[{s4['kurtscheid_ramp_k_min']:.4f}, {s4['kurtscheid_ramp_k_max']:.4f}]",
         "t5_k50_25_60_range": f"[{s5['k50_25_60_min']:.4f}, {s5['k50_25_60_max']:.4f}]",
+        "t5_dDc_aniso_50ps_range": f"[{s5['dDc_aniso_50ps_min']:.3f}, {s5['dDc_aniso_50ps_max']:.3f}]",
     }
 
 

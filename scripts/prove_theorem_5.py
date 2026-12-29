@@ -152,6 +152,51 @@ def main() -> None:
     aniso_50 = (k50_dg_50 / k50_ax_50) if (k50_ax_50 and k50_dg_50) else None
     aniso_300 = (k50_dg_300 / k50_ax_50) if (k50_ax_50 and k50_dg_300) else None
 
+    # Revision 1: dD_c sensitivity sweep (35-60 nm, L_rt=1%) + dD_c-independent corner-mixing isotropization
+    ddc_sens_2d = []
+    for ddc in [15.0, 18.0, 20.0, 25.0, 30.0, 35.0]:
+        k_c = math.sqrt(2.0 * M_PH * ALPHA_V * ddc * 1.0e-9) / HBAR * 1.0e-6
+        k_rel_grid = [round(k_c * f, 4) for f in [0.90, 0.97, 1.01, 1.05, 1.10, 1.16, 1.24, 1.35]]
+        by_h = {}
+        k50_h = {}
+        for dm in [35.0, 45.0, 60.0]:
+            if dm < ddc:
+                k50_h[f"{int(dm)}nm"] = None
+                continue
+            r_list = [simulate_ensemble(ku, dm, mode="isotropic", dD_c_nm=ddc, n_rays=80, t_end=50.0e-12, dt=4.0e-15) for ku in k_rel_grid]
+            max_drift = max(max_drift, max(r["max_energy_drift_rel"] for r in r_list))
+            by_h[f"{int(dm)}nm"] = r_list
+            k50_h[f"{int(dm)}nm"] = interp_k50(r_list)
+        vals = [v for v in k50_h.values() if v is not None]
+        ddc_sens_2d.append({
+            "dD_c_nm": ddc,
+            "k_c_analytic_um_inv": k_c,
+            "k50_by_height": k50_h,
+            "k50_35_60_min": min(vals),
+            "k50_35_60_max": max(vals),
+            "norm_k50_over_kc_min": min(vals) / k_c,
+            "norm_k50_over_kc_max": max(vals) / k_c,
+            "rows_by_height": by_h,
+        })
+
+    # Independent shape observable: axial-vs-diagonal anisotropy at dD_max = 45 nm across dD_c = {15, 25, 35} nm
+    aniso_by_dDc = []
+    for ddc in [15.0, 25.0, 35.0]:
+        k_c = math.sqrt(2.0 * M_PH * ALPHA_V * ddc * 1.0e-9) / HBAR * 1.0e-6
+        k_rel_grid = [round(k_c * f, 4) for f in [0.92, 0.98, 1.03, 1.08, 1.14, 1.22, 1.32, 1.44]]
+        ax_r = [simulate_ensemble(ku, 45.0, mode="axial", dD_c_nm=ddc, n_rays=80, t_end=50.0e-12, dt=4.0e-15) for ku in k_rel_grid]
+        dg_r = [simulate_ensemble(ku, 45.0, mode="diagonal", dD_c_nm=ddc, n_rays=80, t_end=50.0e-12, dt=4.0e-15) for ku in k_rel_grid]
+        max_drift = max(max_drift, max(r["max_energy_drift_rel"] for r in ax_r), max(r["max_energy_drift_rel"] for r in dg_r))
+        ka = interp_k50(ax_r)
+        kd = interp_k50(dg_r)
+        aniso_by_dDc.append({
+            "dD_c_nm": ddc,
+            "dD_max_nm": 45.0,
+            "k50_axial_50ps": ka,
+            "k50_diag_50ps": kd,
+            "anisotropy_ratio_50ps": (kd / ka) if (ka and kd) else None,
+        })
+
     # Discriminating hypothesis table (structured, quantitative, zero overclaim)
     hypotheses = [
         {
@@ -164,11 +209,11 @@ def main() -> None:
         },
         {
             "id": "H1",
-            "mechanism": "Turning-point access to height-gated mirror loss (dD >= dD_c ~ 25 nm, L_rt ~ 0.5-3%)",
-            "kc_vs_dDmax_25_60nm": "Pinned near 2.88-3.05 um^-1 (T4); 2D k50 pinned ~2.88-3.13 um^-1",
-            "kc_vs_q": "q^-1/2 (matches Kurtscheid 18nm/q=11 vs Busley 25nm/q=7 within 1.39x in height)",
-            "wall_emission_ring": "Localized at contour dD(x,y) = dD_c (inward of wall crest for dD_max > 25 nm)",
-            "status": "Consistent candidate mechanism (defect chemistry unmeasured in situ)",
+            "mechanism": "Turning-point access to height-gated mirror loss (dD >= dD_c, input parameter; L_rt ~ 0.5-3% unmeasured gap)",
+            "kc_vs_dDmax_25_60nm": "Flat plateau k_cut/k_c ~ 1 (absolute k_c is an input: 2.26-3.45 um^-1 for dD_c = 15-35 nm; [2.87, 3.05] 1D / [2.90, 3.19] 2D at dD_c = 25 nm)",
+            "kc_vs_q": "q^-1/2 (Kurtscheid 2020 CRD flat to 18 nm / 30 ppm at 20 nm is too small by 9.1x for Gamma_th; Kleebank q=8, 27 nm overlaps barrier top)",
+            "wall_emission_ring": "Localized at contour dD(x,y) = dD_c (inward of wall crest for dD_max > dD_c)",
+            "status": "Conditional candidate explaining plateau flatness & corner-mixing circularity (dD_c & L_rt not independently fixed)",
         },
         {
             "id": "H2",
@@ -205,6 +250,8 @@ def main() -> None:
     ]
 
     k50_25_60 = [k50_by_height[k] for k in ["25nm", "35nm", "40nm", "50nm", "60nm"] if k50_by_height[k] is not None]
+    d15 = [d for d in ddc_sens_2d if d["dD_c_nm"] == 15.0][0]
+    d35 = [d for d in ddc_sens_2d if d["dD_c_nm"] == 35.0][0]
     summary = {
         "k50_by_height": k50_by_height,
         "k50_25_60_min": min(k50_25_60),
@@ -218,6 +265,10 @@ def main() -> None:
         "anisotropy_ratio_300ps": aniso_300,
         "ideal_separable_square_ratio": math.sqrt(2.0),
         "max_symplectic_energy_drift_rel": max_drift,
+        "dDc_15nm_k50_35_60_range": [d15["k50_35_60_min"], d15["k50_35_60_max"]],
+        "dDc_35nm_k50_35_60_range": [d35["k50_35_60_min"], d35["k50_35_60_max"]],
+        "dDc_aniso_50ps_min": min(a["anisotropy_ratio_50ps"] for a in aniso_by_dDc if a["anisotropy_ratio_50ps"] is not None),
+        "dDc_aniso_50ps_max": max(a["anisotropy_ratio_50ps"] for a in aniso_by_dDc if a["anisotropy_ratio_50ps"] is not None),
     }
 
     result = {
@@ -227,10 +278,15 @@ def main() -> None:
         "axial_40nm_50ps": ax_50,
         "diagonal_40nm_50ps": dg_50,
         "diagonal_40nm_300ps": dg_300,
+        "dDc_sensitivity_2d": ddc_sens_2d,
+        "anisotropy_by_dDc_45nm_50ps": aniso_by_dDc,
         "hypothesis_matrix": hypotheses,
     }
     out_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"T5_OK k50={k50_by_height} ax={k50_ax_50:.3f} dg50={k50_dg_50:.3f} dg300={k50_dg_300:.3f} drift={max_drift:.2e}")
+    print(f"T5_OK k50={k50_by_height} dDc15=[{d15['k50_35_60_min']:.3f},{d15['k50_35_60_max']:.3f}] "
+          f"dDc35=[{d35['k50_35_60_min']:.3f},{d35['k50_35_60_max']:.3f}] "
+          f"aniso_dDc=[{summary['dDc_aniso_50ps_min']:.3f},{summary['dDc_aniso_50ps_max']:.3f}] "
+          f"ax={k50_ax_50:.3f} dg50={k50_dg_50:.3f} dg300={k50_dg_300:.3f} drift={max_drift:.2e}")
 
 
 if __name__ == "__main__":

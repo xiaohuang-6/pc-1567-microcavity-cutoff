@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adversarial tamper suite (28 tests) for PC-1567."""
+"""Adversarial tamper suite (35 tests) for PC-1567."""
 from __future__ import annotations
 
 import copy
@@ -77,11 +77,18 @@ def main() -> None:
         ("25_aud_flip_flag", mut(5, lambda d: d["checked_by_calculation"][0].__setitem__("flagged", not d["checked_by_calculation"][0]["flagged"]))),
         ("26_aud_rel_pct", mut(5, lambda d: d["checked_by_calculation"][1].__setitem__("rel_diff_pct", 0.1234))),
         ("27_cpp_t1_perturb", mut(6, lambda d: d["t1"].__setitem__("k_25nm_um_inv", d["t1"]["k_25nm_um_inv"] * 1.001))),
+        ("28_t4_dDc15_shift", mut(3, lambda d: d["summary"].__setitem__("dDc_15_to_35_k35_60_min", 2.9))),
+        ("29_t4_k30ppm_hits", mut(3, lambda d: d["summary"].__setitem__("kurtscheid_30ppm_hits", 1))),
+        ("30_t4_norm_hspan", mut(3, lambda d: d["summary"].__setitem__("norm_plateau_max_half_rel_span_pct", 12.0))),
+        ("31_t4_kurt18_resid", mut(3, lambda d: d["summary"].__setitem__("oos_kurt18_resid_pct", -1.0))),
+        ("32_t4_dw_cut", mut(3, lambda d: d["out_of_sample_tests"]["kurtscheid_2020_doublewell_q11_15nm"]["dDc_25nm"].__setitem__("k_cut_um_inv", 2.1))),
+        ("33_t5_aniso_dDc_high", mut(4, lambda d: d["summary"].__setitem__("dDc_aniso_50ps_max", 1.42))),
+        ("34_cpp_t4_kc15_perturb", mut(6, lambda d: d["t4"].__setitem__("kc_15nm_um_inv", d["t4"]["kc_15nm_um_inv"] * 1.001))),
     ]
     for name, fn in tests:
         expect_reject(name, fn)
 
-    # 28: manifest SHA-256 tamper in temporary copy
+    # 35: manifest SHA-256 tamper in temporary copy
     def manifest_tamper() -> None:
         with tempfile.TemporaryDirectory() as td:
             tr = Path(td) / "repo"
@@ -97,7 +104,7 @@ def main() -> None:
             target.write_bytes(target.read_bytes() + b" ")
             V.check_manifest(tr)
 
-    expect_reject("28_manifest_sha256", manifest_tamper)
+    expect_reject("35_manifest_sha256", manifest_tamper)
     print(f"TAMPER_TESTS_PASSED={len(tests) + 1}/{len(tests) + 1}")
 
 

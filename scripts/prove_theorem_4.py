@@ -56,40 +56,50 @@ def solve_nonherm(
     N: int = 420,
     pad_um: float = 12.0,
     smooth_nm: float = 0.5,
+    q_mode: int = Q_MODE,
+    lam0_nm: float = 583.0,
+    gamma0_s: float = GAMMA0,
+    gamma_th_s: float = GAMMA_TH,
 ) -> dict[str, object]:
     """Solve full non-Hermitian H = T + V(x) - i*hbar*gamma(x)/2."""
+    lam0 = lam0_nm * 1.0e-9
+    d0 = q_mode * lam0 / (2.0 * N_DYE)
+    m_ph = math.pi * HBAR * q_mode * N_DYE / (d0 * C0)
+    alpha_v = m_ph * (C0 / N_DYE) ** 2 / d0
+    t_rt = 2.0 * N_DYE * d0 / C0
+
     L = L_um * 1.0e-6
     sigma = sigma_from_w1090(w1090_um)
     Xmax = 0.5 * L + pad_um * 1.0e-6
     x = np.linspace(-Xmax, Xmax, N)
     dx = float(x[1] - x[0])
     hp = h_profile(x, L, dD_max_nm, sigma)
-    V = ALPHA_V * hp
+    V = alpha_v * hp
 
     if mode == "conservative":
-        gp = np.full(N, GAMMA0)
+        gp = np.full(N, gamma0_s)
     elif mode == "height_step":
-        gw = -math.log(1.0 - L_rt) / T_RT
-        gp = GAMMA0 + gw * 0.5 * (1.0 + np.tanh((hp - dD_c_nm * 1.0e-9) / (smooth_nm * 1.0e-9)))
+        gw = -math.log(1.0 - L_rt) / t_rt
+        gp = gamma0_s + gw * 0.5 * (1.0 + np.tanh((hp - dD_c_nm * 1.0e-9) / (smooth_nm * 1.0e-9)))
     elif mode == "kurtscheid_ramp":
         # Smooth exponential ramp motivated by Kurtscheid 2020 Fig 3e (~30 ppm at 20 nm) -> ~2% at 50 nm
         # L_ramp(h) = 30e-6 * exp((h - 20)/b), with b = 30 / ln(0.02 / 30e-6) = 4.614 nm
         b_nm = 30.0 / math.log(0.02 / 30.0e-6)
         h_nm = hp * 1.0e9
         L_loc = np.where(h_nm > 18.0, np.minimum(0.20, 30.0e-6 * np.exp((h_nm - 20.0) / b_nm)), 0.0)
-        gp = GAMMA0 + (-np.log(1.0 - L_loc) / T_RT)
+        gp = gamma0_s + (-np.log(1.0 - L_loc) / t_rt)
     elif mode == "slope_step":
         sp_abs = slope_profile_abs(x, L, dD_max_nm, sigma)
         sc = (dD_c_nm * 1.0e-9) / (math.sqrt(2.0 * math.pi) * sigma)
-        gw = -math.log(1.0 - L_rt) / T_RT
-        gp = GAMMA0 + gw * 0.5 * (1.0 + np.tanh((sp_abs - sc) / (0.05 * sc)))
+        gw = -math.log(1.0 - L_rt) / t_rt
+        gp = gamma0_s + gw * 0.5 * (1.0 + np.tanh((sp_abs - sc) / (0.05 * sc)))
     else:
         raise ValueError(f"Unknown mode: {mode}")
 
     # Scale Hamiltonian by hbar * 1e12 (rad/ps) for well-conditioned complex eigensolve
     scale = HBAR * 1.0e12
-    kin_diag = (HBAR * HBAR) / (M_PH * dx * dx) / scale
-    kin_off = -0.5 * (HBAR * HBAR) / (M_PH * dx * dx) / scale
+    kin_diag = (HBAR * HBAR) / (m_ph * dx * dx) / scale
+    kin_off = -0.5 * (HBAR * HBAR) / (m_ph * dx * dx) / scale
     diag = kin_diag + V / scale - 0.5j * (gp * 1.0e-12)
     H = np.diag(diag) + np.diag(np.full(N - 1, kin_off), 1) + np.diag(np.full(N - 1, kin_off), -1)
 
@@ -99,16 +109,16 @@ def solve_nonherm(
     idx = np.argsort(re_E)
     re_E = re_E[idx]
     gam = gam[idx]
-    k_eff = np.sqrt(np.maximum(2.0 * M_PH * re_E, 0.0)) / HBAR * 1.0e-6
+    k_eff = np.sqrt(np.maximum(2.0 * m_ph * re_E, 0.0)) / HBAR * 1.0e-6
 
-    k_bar = math.sqrt(2.0 * M_PH * ALPHA_V * dD_max_nm * 1.0e-9) / HBAR * 1.0e-6
-    hits = np.where((re_E > 0.0) & (gam >= GAMMA_TH))[0]
+    k_bar = math.sqrt(2.0 * m_ph * alpha_v * dD_max_nm * 1.0e-9) / HBAR * 1.0e-6
+    hits = np.where((re_E > 0.0) & (gam >= gamma_th_s))[0]
     k_cut = float(k_eff[hits[0]]) if len(hits) else None
     E_cut_kBT = float(re_E[hits[0]] / (K_B * T_TEMP)) if len(hits) else None
-    hits_cav = np.where((re_E > 0.0) & (gam >= 3.0 * GAMMA0))[0]
+    hits_cav = np.where((re_E > 0.0) & (gam >= 3.0 * gamma0_s))[0]
     k_cut_3g0 = float(k_eff[hits_cav[0]]) if len(hits_cav) else None
 
-    # Sample Gamma(k) and survival S(k) = GAMMA_TH / (GAMMA_TH + Gamma(k)) at probe momenta
+    # Sample Gamma(k) and survival S(k) = gamma_th_s / (gamma_th_s + Gamma(k)) at probe momenta
     probes = {}
     for kp in [1.5, 2.0, 2.5, 2.8, 3.0, 3.2, 3.5, 4.0]:
         j = int(np.argmin(np.abs(k_eff - kp)))
@@ -116,7 +126,7 @@ def solve_nonherm(
         probes[f"{kp:.1f}"] = {
             "k_mode": float(k_eff[j]),
             "gamma_ns_inv": g_j * 1.0e-9,
-            "survival_branch_ratio": float(GAMMA_TH / (GAMMA_TH + max(g_j, 0.0))),
+            "survival_branch_ratio": float(gamma_th_s / (gamma_th_s + max(g_j, 0.0))),
         }
 
     return {
@@ -230,12 +240,133 @@ def main() -> None:
         key = f"{L_rt * 100:.1f}pct"
         zeno_check[key] = [single_wall_reflection_tmm(ku, 40.0, L_rt) for ku in [2.5, 2.8, 2.9, 3.0, 3.2, 3.5, 4.0]]
 
-    # 10. Quantitative summary metrics (dynamic, computed directly from arrays)
+    # 10. Revision 1: Full dD_c sensitivity envelope (showing dD_c sets the absolute k_0 scale
+    #     while normalized plateau flatness k_cut/k_c is structural across all dD_c)
+    ddc_grid = [15.0, 18.0, 20.0, 25.0, 30.0, 35.0, 45.0]
+    ddc_heights = [20.0, 23.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 60.0]
+    ddc_sensitivity_1pct = {}
+    ddc_summary_rows = []
+    for ddc in ddc_grid:
+        k_c = math.sqrt(2.0 * M_PH * ALPHA_V * ddc * 1.0e-9) / HBAR * 1.0e-6
+        rows = [solve_nonherm(h, "height_step", L_rt=0.01, dD_c_nm=ddc) for h in ddc_heights]
+        ddc_sensitivity_1pct[f"{int(ddc)}nm"] = rows
+        vals_ge_ddc = [r["k_cut_um_inv"] for r in rows if r["dD_max_nm"] >= ddc and r["k_cut_um_inv"] is not None]
+        vals_35_60 = [r["k_cut_um_inv"] for r in rows if r["dD_max_nm"] >= max(35.0, ddc) and r["k_cut_um_inv"] is not None]
+        row_23 = [r for r in rows if r["dD_max_nm"] == 23.0][0]
+        k_min_all, k_max_all = min(vals_ge_ddc), max(vals_ge_ddc)
+        k_min_35_60, k_max_35_60 = min(vals_35_60), max(vals_35_60)
+        ddc_summary_rows.append({
+            "dD_c_nm": ddc,
+            "k_c_analytic_um_inv": k_c,
+            "k_cut_ge_dDc_min": k_min_all,
+            "k_cut_ge_dDc_max": k_max_all,
+            "norm_k_over_kc_min": k_min_all / k_c,
+            "norm_k_over_kc_max": k_max_all / k_c,
+            "norm_half_rel_span_pct": 50.0 * (k_max_all - k_min_all) / (0.5 * (k_max_all + k_min_all)),
+            "k_cut_35_60_min": k_min_35_60,
+            "k_cut_35_60_max": k_max_35_60,
+            "k_cut_at_23nm": row_23["k_cut_um_inv"],
+        })
+
+    # Secondary (L_rt, dD_c) cross-grid over dD_max = [35, 40, 50, 60] nm
+    ddc_lrt_cross = {}
+    for L_rt in [0.005, 0.03]:
+        for ddc in [15.0, 25.0, 35.0]:
+            sub_rows = [solve_nonherm(h, "height_step", L_rt=L_rt, dD_c_nm=ddc) for h in [35.0, 40.0, 50.0, 60.0]]
+            vals = [r["k_cut_um_inv"] for r in sub_rows if r["k_cut_um_inv"] is not None]
+            ddc_lrt_cross[f"Lrt{L_rt*100:.1f}pct_dDc{int(ddc)}nm"] = {
+                "L_rt": L_rt,
+                "dD_c_nm": ddc,
+                "k_cut_35_60_min": min(vals),
+                "k_cut_35_60_max": max(vals),
+                "rows": sub_rows,
+            }
+
+    # 11. Revision 1: Out-of-sample tests using independent anchor thresholds & observables
+    #     (zero tuning to Busley 2022 cutoff; explicitly reports BOTH prediction and residual)
+    # (a) Kurtscheid 2020 Fig. 3(e) actual measured 30 ppm CRD step at h=20 nm (no free loss parameter!)
+    kurt_30ppm_rows = [solve_nonherm(h, "height_step", L_rt=30.0e-6, dD_c_nm=20.0) for h in [25.0, 40.0, 60.0]]
+    gw_30ppm_ns = (-math.log(1.0 - 30.0e-6) / T_RT) * 1.0e-9
+    kurt_30ppm_hits = sum(1 for r in kurt_30ppm_rows if r["k_cut_um_inv"] is not None)
+
+    # (b) Independent anchor heights transferred zero-tuning to Busley 2022 (q=7, L_rt=1%)
+    def transfer_summary(label: str, source: str, ddc: float, min_h: float, obs_k: float = 3.0) -> dict[str, object]:
+        rows = ddc_sensitivity_1pct[f"{int(ddc)}nm"]
+        vals = [r["k_cut_um_inv"] for r in rows if r["dD_max_nm"] >= min_h and r["k_cut_um_inv"] is not None]
+        k_lo, k_hi = min(vals), max(vals)
+        k_mid = 0.5 * (k_lo + k_hi)
+        return {
+            "label": label,
+            "anchor_source": source,
+            "dD_c_nm": ddc,
+            "L_rt_assumed": 0.01,
+            "height_range_nm": [min_h, 60.0],
+            "pred_k_min_um_inv": k_lo,
+            "pred_k_max_um_inv": k_hi,
+            "pred_k_mid_um_inv": k_mid,
+            "obs_busley_k_um_inv": obs_k,
+            "residual_mid_um_inv": k_mid - obs_k,
+            "residual_mid_pct": (k_mid - obs_k) / obs_k * 100.0,
+            "residual_mid_vs_2p9_pct": (k_mid - 2.9) / 2.9 * 100.0,
+        }
+
+    oos_busley_transfers = [
+        transfer_summary("Kurtscheid2020_flat_bound_18nm", "arXiv:2007.00312v1 Fig. 3(e) (flat ~10 ppm up to 18 nm)", 18.0, 25.0),
+        transfer_summary("Kurtscheid2020_30ppm_step_20nm", "arXiv:2007.00312v1 Fig. 3(e) (30 ppm step at 20 nm)", 20.0, 25.0),
+        transfer_summary("VretenarKlaers2023_plateau_45nm", "arXiv:2211.05096v1 Sec. III / Fig. 2 (405 nm/600 nm, 20-pair plateau delamination)", 45.0, 45.0),
+    ]
+
+    # (c) Kleebank et al. 2025/26 (arXiv:2511.14754v1: q=8, lam0=583 nm, L=60 um, w=3.0 um, dD_max=27 nm, tau_cav=350 ps, tau_th=110 ps)
+    kleebank_oos = {}
+    for label, ddc in [("dDc_25nm_from_Busley", 25.0), ("dDc_20nm_from_Kurtscheid", 20.0), ("dDc_18nm_from_Kurtscheid", 18.0)]:
+        r_kl = solve_nonherm(
+            27.0,
+            "height_step",
+            L_rt=0.01,
+            dD_c_nm=ddc,
+            L_um=60.0,
+            w1090_um=3.0,
+            N=630,
+            q_mode=8,
+            lam0_nm=583.0,
+            gamma0_s=1.0 / 350.0e-12,
+            gamma_th_s=1.0 / 110.0e-12,
+        )
+        obs_kD = 2.9
+        k_pred = r_kl["k_cut_um_inv"]
+        kleebank_oos[label] = {
+            "dD_c_nm": ddc,
+            "k_bar_27nm_um_inv": r_kl["k_bar_um_inv"],
+            "pred_k_cut_um_inv": k_pred,
+            "pred_E_cut_kBT": r_kl["E_cut_kBT"],
+            "obs_kD_um_inv": obs_kD,
+            "residual_um_inv": (k_pred - obs_kD) if k_pred is not None else None,
+            "residual_pct": ((k_pred - obs_kD) / obs_kD * 100.0) if k_pred is not None else None,
+            "note": "Caveat: Kleebank reports only dD_max=27 nm (no sweep >27 nm), where conservative barrier top is already 2.834 um^-1 (1.371 k_B T).",
+        }
+
+    # (d) Kurtscheid 2020 double-well (q=11, lam0=586 nm, dD_max=15 nm): predicts zero excess wall loss for dD_c >= 18 nm
+    kurt_dw_oos = {}
+    for ddc in [18.0, 20.0, 25.0, 35.0, 45.0]:
+        r_dw = solve_nonherm(15.0, "height_step", L_rt=0.01, dD_c_nm=ddc, q_mode=11, lam0_nm=586.0)
+        kurt_dw_oos[f"dDc_{int(ddc)}nm"] = {
+            "k_cut_um_inv": r_dw["k_cut_um_inv"],
+            "k_cut_3g0_um_inv": r_dw["k_cut_3g0_um_inv"],
+            "max_probe_gamma_ns_inv": max(v["gamma_ns_inv"] for v in r_dw["probes"].values()),
+        }
+
+    # 12. Quantitative summary metrics (dynamic, computed directly from arrays)
     h1_25_60 = [r["k_cut_um_inv"] for r in height_1pct_full if r["dD_max_nm"] >= 25 and r["k_cut_um_inv"] is not None]
     kr_25_60 = [r["k_cut_um_inv"] for r in kurtscheid_ramp if r["dD_max_nm"] >= 25 and r["k_cut_um_inv"] is not None]
     sl_25_60 = [r["k_cut_um_inv"] for r in slope_1pct if r["dD_max_nm"] >= 25 and r["k_cut_um_inv"] is not None]
     h3_25_60 = [r["k_cut_um_inv"] for r in height_lrt_sweep["3.00pct"] if r["dD_max_nm"] >= 25 and r["k_cut_um_inv"] is not None]
     h05_25_60 = [r["k_cut_um_inv"] for r in height_lrt_sweep["0.50pct"] if r["dD_max_nm"] >= 25 and r["k_cut_um_inv"] is not None]
+
+    row_15 = [r for r in ddc_summary_rows if r["dD_c_nm"] == 15.0][0]
+    row_18 = [r for r in ddc_summary_rows if r["dD_c_nm"] == 18.0][0]
+    row_20 = [r for r in ddc_summary_rows if r["dD_c_nm"] == 20.0][0]
+    row_35 = [r for r in ddc_summary_rows if r["dD_c_nm"] == 35.0][0]
+    row_45 = [r for r in ddc_summary_rows if r["dD_c_nm"] == 45.0][0]
 
     # Verify pinning flatness metric: max_k / min_k - 1 across [25, 60] nm
     summary = {
@@ -257,6 +388,23 @@ def main() -> None:
         "zeno_k3p5_loss_1pct": zeno_check["1.0pct"][5]["loss_per_bounce"],
         "zeno_k3p5_loss_50pct": zeno_check["50.0pct"][5]["loss_per_bounce"],
         "zeno_k3p5_R_50pct": zeno_check["50.0pct"][5]["R_pow"],
+        # Revision 1 summary metrics
+        "dDc_15nm_k35_60_range": [row_15["k_cut_35_60_min"], row_15["k_cut_35_60_max"]],
+        "dDc_35nm_k35_60_range": [row_35["k_cut_35_60_min"], row_35["k_cut_35_60_max"]],
+        "dDc_15_to_35_k35_60_min": row_15["k_cut_35_60_min"],
+        "dDc_15_to_35_k35_60_max": row_35["k_cut_35_60_max"],
+        "dDc_18nm_k23nm_um_inv": row_18["k_cut_at_23nm"],
+        "dDc_20nm_k23nm_um_inv": row_20["k_cut_at_23nm"],
+        "dDc_45nm_k_range": [row_45["k_cut_ge_dDc_min"], row_45["k_cut_ge_dDc_max"]],
+        "norm_plateau_max_half_rel_span_pct": max(r["norm_half_rel_span_pct"] for r in ddc_summary_rows),
+        "kurtscheid_30ppm_gamma_w_ns_inv": gw_30ppm_ns,
+        "kurtscheid_30ppm_shortfall_vs_Gamma_th": (GAMMA_TH * 1.0e-9) / gw_30ppm_ns,
+        "kurtscheid_30ppm_hits": kurt_30ppm_hits,
+        "oos_kurt18_resid_pct": oos_busley_transfers[0]["residual_mid_pct"],
+        "oos_kurt20_resid_pct": oos_busley_transfers[1]["residual_mid_pct"],
+        "oos_vretenar45_resid_pct": oos_busley_transfers[2]["residual_mid_pct"],
+        "oos_kleebank_dDc25_k_um_inv": kleebank_oos["dDc_25nm_from_Busley"]["pred_k_cut_um_inv"],
+        "oos_kleebank_dDc25_resid_pct": kleebank_oos["dDc_25nm_from_Busley"]["residual_pct"],
     }
 
     result = {
@@ -271,11 +419,31 @@ def main() -> None:
         "wall_width_sens": wall_width_sens,
         "grid_convergence": grid_conv,
         "zeno_single_wall_40nm": zeno_check,
+        "dDc_sensitivity_envelope": {
+            "summary_rows": ddc_summary_rows,
+            "by_dDc_1pct": ddc_sensitivity_1pct,
+            "lrt_cross_35_60nm": ddc_lrt_cross,
+        },
+        "out_of_sample_tests": {
+            "kurtscheid_2020_30ppm_actual_loss": {
+                "L_rt": 30.0e-6,
+                "dD_c_nm": 20.0,
+                "gamma_w_ns_inv": gw_30ppm_ns,
+                "gamma_th_ns_inv": GAMMA_TH * 1.0e-9,
+                "shortfall_factor": (GAMMA_TH * 1.0e-9) / gw_30ppm_ns,
+                "hits": kurt_30ppm_hits,
+                "rows": kurt_30ppm_rows,
+            },
+            "busley_independent_anchor_transfers": oos_busley_transfers,
+            "kleebank_2025_q8_27nm": kleebank_oos,
+            "kurtscheid_2020_doublewell_q11_15nm": kurt_dw_oos,
+        },
     }
     out_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"T4_OK h1pct=[{summary['height_1pct_k_min']:.3f},{summary['height_1pct_k_max']:.3f}] "
-          f"kramp=[{summary['kurtscheid_ramp_k_min']:.3f},{summary['kurtscheid_ramp_k_max']:.3f}] "
-          f"slope=[{summary['slope_1pct_k_at_25']:.3f}->{summary['slope_1pct_k_at_60']:.3f}] "
+          f"dDc15_35=[{summary['dDc_15_to_35_k35_60_min']:.3f},{summary['dDc_15_to_35_k35_60_max']:.3f}] "
+          f"norm_hspan_max={summary['norm_plateau_max_half_rel_span_pct']:.2f}% "
+          f"k30ppm_hits={kurt_30ppm_hits} k_kl25={summary['oos_kleebank_dDc25_k_um_inv']:.3f} "
           f"grid_span={summary['grid_conv_rel_span_pct']:.2f}%")
 
 

@@ -207,12 +207,12 @@ def main() -> None:
         "AUD-10",
         "arXiv:2007.00312v1 vs arXiv:2112.12787v1",
         "Fig. 3(e) vs SI p. 11",
-        "Energy at loss/cutoff onset (q=11 h=18 nm vs q=7 dD=25 nm)",
+        "Energy at Kurtscheid CRD flat-reflectivity edge (q=11 h=18 nm, ~10 ppm) vs Busley cutoff onset (q=7 dD=25 nm)",
         V25_q7_kBT,
         V18_q11_kBT,
         "k_B T",
         25.0,
-        "Energy differs by 2.21x (1.45 vs 0.66 k_B T) while height differs by only 1.39x (25 vs 18 nm), supporting a height-controlled mirror threshold.",
+        "Energy differs by 2.21x (1.45 vs 0.66 k_B T) while height differs by 1.39x (25 vs 18 nm). Caveat: Kurtscheid's 18 nm point is a ~10 ppm CRD upper bound (jumping to 30 ppm at 20 nm), not a 1% loss cliff (see AUD-14).",
     )
 
     # AUD-11: Busley 2022 Mirror 1 nominal 50 nm >99.99% band around 550 nm vs cutoff 583 nm
@@ -256,6 +256,34 @@ def main() -> None:
         "um^-1",
         1.0,
         "Differs by 1.22% (2.923 vs 2.959 um^-1; exact D0=1.417 um gives 2.915 um^-1, and #10558 quotes 2.962 um^-1 with slightly different rounding), confirming #10558's 50% transmission threshold merely tracks the classical barrier top sqrt(dD_max).",
+    )
+
+    # AUD-14: Kurtscheid 2020 30 ppm step at h=20 nm vs thermalization rate Gamma_th = (50 ps)^-1
+    t_rt_busley = 2 * n_dye * D0 / c
+    gw_30ppm_ns = float(-mp.log(1 - mp.mpf("30e-6")) / t_rt_busley * mp.mpf("1e-9"))
+    add_check(
+        "AUD-14",
+        "arXiv:2007.00312v1 vs arXiv:2112.12787v1",
+        "Fig. 3(e) vs SI p. 12",
+        "Loss rate from Kurtscheid 30 ppm CRD step at 20 nm (Busley t_rt=13.61 fs) vs Gamma_th=(50 ps)^-1",
+        gw_30ppm_ns,
+        20.0,
+        "ns^-1",
+        5.0,
+        "Kurtscheid's measured 30 ppm step yields only 2.204 ns^-1, which is 9.08x below Gamma_th=20 ns^-1 (and 4.54x below 3*gamma0=10 ns^-1); thus L_rt ~ 0.5-3% requires a further ~2-3 decade jump in the unmeasured 20-50 nm gap.",
+    )
+
+    # AUD-15: Vretenar & Klaers 2023 plateau delamination onset (45 nm) vs Busley cutoff onset (25 nm)
+    add_check(
+        "AUD-15",
+        "arXiv:2211.05096v1 vs arXiv:2112.12787v1",
+        "Sec. III / Fig. 2 vs SI p. 11",
+        "20-pair plateau delamination onset (405 nm CW, 600 nm DBR) vs Busley cutoff height (532 nm, 550 nm DBR)",
+        45.0,
+        25.0,
+        "nm",
+        10.0,
+        "Vretenar & Klaers' 45 nm onset is +80.0% above Busley's 25 nm (giving k_c = 3.911 um^-1 at q=7, +30.4% above 3.0 um^-1), demonstrating that dD_c is process/coating-dependent and cannot be imported unchanged across setups.",
     )
 
     manual_entries = [
