@@ -1,0 +1,171 @@
+{
+  "anharmonic_and_coupling": [
+    {
+      "H_q_qp1_GHz": 139.90850955255317,
+      "H_q_qp1_over_FSR": 0.0019045396648503063,
+      "V_exact_kBT": 0.8801214048704854,
+      "V_lin_kBT": 0.8708047558407366,
+      "anharmonic_shift_pct": 1.069889543810986,
+      "dD_nm": 15,
+      "k_bar_exact_um_inv": 2.270169450366475,
+      "k_bar_um_inv": 2.2581218835892054,
+      "kinetic_cross_shift_pct": -1.058564077432002,
+      "max_slope_deg": 0.2375135081522623,
+      "max_slope_mrad": 4.145392735219371
+    },
+    {
+      "H_q_qp1_GHz": 233.1808492542553,
+      "H_q_qp1_over_FSR": 0.00317423277475051,
+      "V_exact_kBT": 1.4774067550453338,
+      "V_lin_kBT": 1.451341259734561,
+      "anharmonic_shift_pct": 1.7959590920429034,
+      "dD_nm": 25,
+      "k_bar_exact_um_inv": 2.9412844276392436,
+      "k_bar_um_inv": 2.9152228162825056,
+      "kinetic_cross_shift_pct": -1.76427346238667,
+      "max_slope_deg": 0.3958558469204372,
+      "max_slope_mrad": 6.908987892032284
+    },
+    {
+      "H_q_qp1_GHz": 279.81701910510634,
+      "H_q_qp1_over_FSR": 0.0038090793297006127,
+      "V_exact_kBT": 1.7792791311200349,
+      "V_lin_kBT": 1.7416095116814732,
+      "anharmonic_shift_pct": 2.162919941921594,
+      "dD_nm": 30,
+      "k_bar_exact_um_inv": 3.2278179020054334,
+      "k_bar_um_inv": 3.193466593263334,
+      "kinetic_cross_shift_pct": -2.117128154864004,
+      "max_slope_deg": 0.4750270163045246,
+      "max_slope_mrad": 8.290785470438742
+    },
+    {
+      "H_q_qp1_GHz": 326.4531889559574,
+      "H_q_qp1_over_FSR": 0.004443925884650714,
+      "V_exact_kBT": 2.083335800554605,
+      "V_lin_kBT": 2.031877763628385,
+      "anharmonic_shift_pct": 2.53253605346465,
+      "dD_nm": 35,
+      "k_bar_exact_um_inv": 3.4927429273383916,
+      "k_bar_um_inv": 3.4493381533279313,
+      "kinetic_cross_shift_pct": -2.469982847341338,
+      "max_slope_deg": 0.554198185688612,
+      "max_slope_mrad": 9.672583048845198
+    },
+    {
+      "H_q_qp1_GHz": 419.72552865765954,
+      "H_q_qp1_over_FSR": 0.005713618994550918,
+      "V_exact_kBT": 2.698097541569605,
+      "V_lin_kBT": 2.6124142675222095,
+      "anharmonic_shift_pct": 3.2798501796831503,
+      "dD_nm": 45,
+      "k_bar_exact_um_inv": 3.97480480853007,
+      "k_bar_um_inv": 3.9111818320596377,
+      "kinetic_cross_shift_pct": -3.1756922322960057,
+      "max_slope_deg": 0.7125405244567868,
+      "max_slope_mrad": 12.436178205658111
+    },
+    {
+      "H_q_qp1_GHz": 466.3616985085106,
+      "H_q_qp1_over_FSR": 0.00634846554950102,
+      "V_exact_kBT": 3.0088512476386806,
+      "V_lin_kBT": 2.902682519469122,
+      "anharmonic_shift_pct": 3.6576073152146305,
+      "dD_nm": 50,
+      "k_bar_exact_um_inv": 4.1974674999555495,
+      "k_bar_um_inv": 4.122747644126209,
+      "kinetic_cross_shift_pct": -3.52854692477334,
+      "max_slope_deg": 0.7917116938408744,
+      "max_slope_mrad": 13.817975784064569
+    },
+    {
+      "H_q_qp1_GHz": 559.6340382102127,
+      "H_q_qp1_over_FSR": 0.007618158659401225,
+      "V_exact_kBT": 3.6372286050724587,
+      "V_lin_kBT": 3.4832190233629463,
+      "anharmonic_shift_pct": 4.421472800777852,
+      "dD_nm": 60,
+      "k_bar_exact_um_inv": 4.615006131844334,
+      "k_bar_um_inv": 4.516243767178411,
+      "kinetic_cross_shift_pct": -4.234256309728008,
+      "max_slope_deg": 0.9500540326090492,
+      "max_slope_mrad": 16.581570940877484
+    }
+  ],
+  "arb_80dps": {
+    "D0_um": "1.41701388888888889",
+    "E11_L22_GHz": 43.53704217193638,
+    "E11_L36_GHz": 16.25920402100093,
+    "E_k3_exact_THz": "9.5195324301048331",
+    "E_k3_paraxial_THz": "9.60764727713010029",
+    "FSR_THz": "73.4605385934819897",
+    "V_25nm_kBT": "1.45134125973456087",
+    "adiabatic_phase_omega_FSR_tau_w": "16.5563256315500503",
+    "dD_1p4kBT_nm": "24.1156239204563303",
+    "dD_k3_nm": "26.4751853597739938",
+    "dD_per_kBT_nm": "17.2254456574688073",
+    "kBT_eV": "0.0258519997864355323",
+    "kBT_over_h_THz": "6.25098573699827189",
+    "k_1p4kBT_um_inv": "2.86319548977487379",
+    "k_25nm_um_inv": "2.91522281628250547",
+    "k_NA_um_inv": "4.52647998115853571",
+    "kz0_um_inv": "15.5193599354006939",
+    "lam_k3_nm": "572.403420760963465",
+    "lambda_thermal_um": "1.46493362835573227",
+    "log10_smooth_wall_LZ_suppression": "-119.045293592817508",
+    "m_alt_rel_err": 3.0293070997714863e-80,
+    "m_kg": "7.8612526825887802e-36",
+    "nonparaxial_shift_pct_at_k3": "-0.917132410085603913",
+    "nu_c_THz": "514.223770154373928",
+    "o4_series_rel_err_at_k3": 0.00017056928754742844,
+    "sharp_defect_crit_width_nm": "87.1910049584323639",
+    "sigma_w_um": "1.44356267023390128",
+    "t_rt_fs": "13.6127507250365851",
+    "tau_w_fs": "35.8698848953720664",
+    "theta_air_k3_deg": "15.8608798507352202",
+    "theta_dye_k3_deg": "10.940727733934131",
+    "v_perp_k3_m_s": "40244418.8054852045"
+  },
+  "kinematics_by_L": [
+    {
+      "L_um": 20,
+      "axial_rt_per_wall_hit": 6.753830738856073,
+      "bounces_per_300ps": 603.666282082278,
+      "bounces_per_50ps": 100.611047013713,
+      "dwell_in_3p7um_wall_fs": 91.93821428713738,
+      "t_transit_ps": 0.4969633204710128
+    },
+    {
+      "L_um": 40,
+      "axial_rt_per_wall_hit": 6.753830738856073,
+      "bounces_per_300ps": 301.833141041139,
+      "bounces_per_50ps": 50.3055235068565,
+      "dwell_in_3p7um_wall_fs": 91.93821428713738,
+      "t_transit_ps": 0.9939266409420257
+    },
+    {
+      "L_um": 90,
+      "axial_rt_per_wall_hit": 6.753830738856073,
+      "bounces_per_300ps": 134.14806268495067,
+      "bounces_per_50ps": 22.35801044749178,
+      "dwell_in_3p7um_wall_fs": 91.93821428713738,
+      "t_transit_ps": 2.2363349421195577
+    }
+  ],
+  "schema": "pc-1567-t1/1",
+  "symbolic_identities": {
+    "cross_coeff_eps_k2_eps_d": "-1/2",
+    "elevation_series_d": "1 + eps_d + eps_d^2 + eps_d^3",
+    "eq_s1_verified": true,
+    "mass_equivalence_verified": true,
+    "overlap_integrals_D_dD": {
+      "q11_to_q10": 10.476190476190476,
+      "q11_to_q12": -11.478260869565217,
+      "q7_to_q6": 6.461538461538462,
+      "q7_to_q8": -7.466666666666667,
+      "q8_to_q7": 7.466666666666667,
+      "q8_to_q9": -8.470588235294118
+    },
+    "paraxial_series_k": "1 + (1/2)*eps_k^2 - (1/8)*eps_k^4"
+  }
+}
