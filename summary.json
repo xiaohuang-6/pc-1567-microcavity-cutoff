@@ -12,6 +12,8 @@
   "t1_k25_um_inv": "2.915223",
   "t2_m1_k3_max_over_baseline": "0.0462",
   "t3_erf_slope_drop_pct": "-33.23",
+  "t4_cons_open_gain_pct": "54.88",
+  "t4_cons_open_kT50_range": "[2.9168, 4.5175]",
   "t4_dDc_15_35_range": "[2.3266, 3.5308]",
   "t4_height_1pct_range": "[2.8659, 3.0497]",
   "t4_kurtscheid_ramp_range": "[3.2092, 3.7281]",

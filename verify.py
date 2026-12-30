@@ -162,8 +162,17 @@ def verify_bundle(
 
     # --- Theorem 4 checks ---
     s4 = t4["summary"]
-    if s4["conservative_cutoff_hits"] != 0:
-        raise AssertionError("T4 conservative model must not hit Gamma_th")
+    cons_open = t4["conservative_open_boundary"]
+    if len(cons_open) != 11:
+        raise AssertionError("T4 conservative_open_boundary must cover all 11 heights")
+    if float(s4["cons_open_max_T_sub_barrier"]) != 0.0:
+        raise AssertionError(f"T4 open-boundary sub-barrier T must be 0: {s4['cons_open_max_T_sub_barrier']}")
+    if float(s4["cons_open_max_unitarity_err"]) >= 1e-13:
+        raise AssertionError(f"T4 open-boundary unitarity error too large: {s4['cons_open_max_unitarity_err']}")
+    if float(s4["cons_open_kT50_25_to_60_gain_pct"]) < 50.0 or float(s4["cons_open_kGth_25_to_60_gain_pct"]) < 50.0:
+        raise AssertionError("T4 open-boundary conservative cutoff must climb >50% over 25-60 nm")
+    if not (2.90 < float(s4["cons_open_kT50_25nm"]) < 2.94 and 4.48 < float(s4["cons_open_kT50_60nm"]) < 4.56):
+        raise AssertionError("T4 open-boundary conservative k_T50 out of physical range")
     if s4["height_1pct_below_25nm_hits"] != 0:
         raise AssertionError("T4 height-gated 1% model must not trigger below 25 nm")
     if float(s4["height_1pct_span_um_inv"]) >= 0.30:
@@ -214,6 +223,9 @@ def verify_bundle(
         raise AssertionError(f"T5 symplectic drift too large: {s5['max_symplectic_energy_drift_rel']}")
     if len(t5["hypothesis_matrix"]) < 6:
         raise AssertionError("T5 hypothesis matrix incomplete")
+    h1_rows = [h for h in t5["hypothesis_matrix"] if h["id"] == "H1"]
+    if len(h1_rows) != 1 or "WITHDRAWN" not in h1_rows[0]["status"]:
+        raise AssertionError("T5 H1 row must record Revision 2 withdrawal as a supported result")
     if float(s5["anisotropy_ratio_50ps"]) <= 1.0 or float(s5["anisotropy_ratio_50ps"]) > float(s5["ideal_separable_square_ratio"]) + 0.1:
         raise AssertionError("T5 anisotropy ratio out of physical bounds")
     # Revision 1 2D sensitivity & dD_c-independent corner-mixing circularity
@@ -275,9 +287,14 @@ def verify_bundle(
         rel_err(t3["profiles"][-1]["k_slope_tanh_um_inv"], cpp["t3"]["k_slope_tanh_60nm"]),
     )
     ddc_map = {r["dD_c_nm"]: r for r in t4["dDc_sensitivity_envelope"]["summary_rows"]}
+    open_anc = t4["conservative_open_boundary_cpp_anchors"]
+    if cpp["t4"]["cons_open_T_25nm_k2p905"] != 0.0 or open_anc["T_25nm_k2p905"] != 0.0:
+        raise AssertionError("T4 open-boundary sub-barrier anchor T(2.905, 25nm) must be 0")
     t4_err = max(
         rel_err(float(s4["zeno_k3p5_loss_1pct"]), cpp["t4"]["zeno_1pct_k3p5_loss"]),
         rel_err(float(s4["zeno_k3p5_loss_50pct"]), cpp["t4"]["zeno_50pct_k3p5_loss"]),
+        rel_err(float(open_anc["T_25nm_k3p015"]), cpp["t4"]["cons_open_T_25nm_k3p015"]),
+        rel_err(float(open_anc["T_60nm_k4p616"]), cpp["t4"]["cons_open_T_60nm_k4p616"]),
         rel_err(float(ddc_map[15.0]["k_c_analytic_um_inv"]), cpp["t4"]["kc_15nm_um_inv"]),
         rel_err(float(ddc_map[18.0]["k_c_analytic_um_inv"]), cpp["t4"]["kc_18nm_um_inv"]),
         rel_err(float(ddc_map[20.0]["k_c_analytic_um_inv"]), cpp["t4"]["kc_20nm_um_inv"]),
@@ -323,6 +340,8 @@ def verify_bundle(
         "t1_k25_um_inv": f"{float(a1['k_25nm_um_inv']):.6f}",
         "t2_m1_k3_max_over_baseline": f"{float(s2['m1_k3_max_over_baseline']):.4f}",
         "t3_erf_slope_drop_pct": f"{float(s3['k_slope_erf_25_to_60_drop_pct']):.2f}",
+        "t4_cons_open_kT50_range": f"[{s4['cons_open_kT50_25nm']:.4f}, {s4['cons_open_kT50_60nm']:.4f}]",
+        "t4_cons_open_gain_pct": f"{s4['cons_open_kT50_25_to_60_gain_pct']:.2f}",
         "t4_height_1pct_range": f"[{s4['height_1pct_k_min']:.4f}, {s4['height_1pct_k_max']:.4f}]",
         "t4_dDc_15_35_range": f"[{s4['dDc_15_to_35_k35_60_min']:.4f}, {s4['dDc_15_to_35_k35_60_max']:.4f}]",
         "t4_kurtscheid_ramp_range": f"[{s4['kurtscheid_ramp_k_min']:.4f}, {s4['kurtscheid_ramp_k_max']:.4f}]",

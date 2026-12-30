@@ -112,6 +112,41 @@ double single_wall_zeno_loss(double k_um, double dD_max_nm, double L_rt, double 
     return std::max(0.0, (4.0 * k_in * Z.imag()) / std::norm(den));
 }
 
+// Open-boundary conservative (zero-loss) single-wall Riccati transmission
+double open_boundary_conservative_T(double k_um, double dD_max_nm, double sigma_w) {
+    const int n_slices = 320;
+    double k_in = k_um * 1.0e6;
+    double E = HBAR * HBAR * k_in * k_in / (2.0 * M_PH);
+    double x_lo = -8.0e-6, x_hi = 8.0e-6;
+    double dx = (x_hi - x_lo) / n_slices;
+
+    cd V_R(ALPHA_V * dD_max_nm * 1.0e-9, 0.0);
+    cd k_R = std::sqrt(cd(2.0 * M_PH / (HBAR * HBAR), 0.0) * (cd(E, 0.0) - V_R));
+    if (k_R.imag() < 0.0 || (k_R.imag() == 0.0 && k_R.real() < 0.0)) {
+        k_R = -k_R;
+    }
+    cd Z = cd(0.0, 1.0) * k_R;
+    for (int j = n_slices - 1; j >= 0; --j) {
+        double xm = x_lo + (static_cast<double>(j) + 0.5) * dx;
+        double hp = 0.5 * dD_max_nm * 1.0e-9 * (1.0 + std::erf(xm / (std::sqrt(2.0) * sigma_w)));
+        cd V_eff(ALPHA_V * hp, 0.0);
+        cd qj = std::sqrt(cd(2.0 * M_PH / (HBAR * HBAR), 0.0) * (cd(E, 0.0) - V_eff));
+        if (qj.imag() < 0.0 || (qj.imag() == 0.0 && qj.real() < 0.0)) {
+            qj = -qj;
+        }
+        cd z_arg = qj * dx;
+        if (z_arg.imag() > 20.0) {
+            Z = cd(0.0, 1.0) * qj;
+        } else {
+            cd tv = std::tan(z_arg);
+            Z = qj * (Z + qj * tv) / (qj - Z * tv);
+        }
+    }
+    cd ik(0.0, k_in);
+    cd den = ik + Z;
+    return std::max(0.0, (4.0 * k_in * Z.imag()) / std::norm(den));
+}
+
 // Deterministic SplitMix64 PRNG for zero-dep 2D billiard verification
 struct Rng {
     uint64_t state;
@@ -223,9 +258,12 @@ int main() {
     double k_slope_erf_60 = std::sqrt(2.0 * M_PH * ALPHA_V * h_slope_erf_60 * 1.0e-9) / HBAR * 1.0e-6;
     double k_slope_tanh_60 = std::sqrt(2.0 * M_PH * ALPHA_V * h_slope_tanh_60 * 1.0e-9) / HBAR * 1.0e-6;
 
-    // T4 checks (single-wall complex Riccati/TMM reflection & absorption + Revision 1 analytical anchors)
+    // T4 checks (single-wall complex Riccati/TMM reflection & absorption + open-boundary conservative T + Revision 1 analytical anchors)
     double zeno_1pct_k3p5 = single_wall_zeno_loss(3.5, 40.0, 0.01, sigma_w);
     double zeno_50pct_k3p5 = single_wall_zeno_loss(3.5, 40.0, 0.50, sigma_w);
+    double cons_open_T_25_sub = open_boundary_conservative_T(2.905, 25.0, sigma_w);
+    double cons_open_T_25_sup = open_boundary_conservative_T(3.015, 25.0, sigma_w);
+    double cons_open_T_60_sup = open_boundary_conservative_T(4.616, 60.0, sigma_w);
     auto k_c_of = [](double ddc_nm, double q = Q_MODE, double lam_nm = 583.0) {
         double d0 = q * (lam_nm * 1.0e-9) / (2.0 * N_DYE);
         double mph = PI * HBAR * q * N_DYE / (d0 * C0);
@@ -276,6 +314,9 @@ int main() {
               << "  \"t4\": {\n"
               << "    \"zeno_1pct_k3p5_loss\": " << zeno_1pct_k3p5 << ",\n"
               << "    \"zeno_50pct_k3p5_loss\": " << zeno_50pct_k3p5 << ",\n"
+              << "    \"cons_open_T_25nm_k2p905\": " << cons_open_T_25_sub << ",\n"
+              << "    \"cons_open_T_25nm_k3p015\": " << cons_open_T_25_sup << ",\n"
+              << "    \"cons_open_T_60nm_k4p616\": " << cons_open_T_60_sup << ",\n"
               << "    \"kc_15nm_um_inv\": " << kc_15 << ",\n"
               << "    \"kc_18nm_um_inv\": " << kc_18 << ",\n"
               << "    \"kc_20nm_um_inv\": " << kc_20 << ",\n"

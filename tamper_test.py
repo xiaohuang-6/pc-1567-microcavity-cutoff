@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adversarial tamper suite (35 tests) for PC-1567."""
+"""Adversarial tamper suite (38 tests) for PC-1567."""
 from __future__ import annotations
 
 import copy
@@ -67,7 +67,7 @@ def main() -> None:
         ("15_t3_erf_drop", mut(2, lambda d: d["summary"].__setitem__("k_slope_erf_25_to_60_drop_pct", -5.0))),
         ("16_t3_q_exp", mut(2, lambda d: d["symbolic_theorems"].__setitem__("q_exponent_height_threshold_k", "0"))),
         ("17_t4_schema", mut(3, lambda d: d.__setitem__("schema", "bad"))),
-        ("18_t4_cons_hits", mut(3, lambda d: d["summary"].__setitem__("conservative_cutoff_hits", 1))),
+        ("18_t4_cons_open_gain_low", mut(3, lambda d: d["summary"].__setitem__("cons_open_kT50_25_to_60_gain_pct", 5.0))),
         ("19_t4_below25_hits", mut(3, lambda d: d["summary"].__setitem__("height_1pct_below_25nm_hits", 1))),
         ("20_t4_span_wide", mut(3, lambda d: d["summary"].__setitem__("height_1pct_span_um_inv", 0.9))),
         ("21_t4_ramp_low", mut(3, lambda d: d["summary"].__setitem__("kurtscheid_ramp_k_min", 2.8))),
@@ -84,11 +84,14 @@ def main() -> None:
         ("32_t4_dw_cut", mut(3, lambda d: d["out_of_sample_tests"]["kurtscheid_2020_doublewell_q11_15nm"]["dDc_25nm"].__setitem__("k_cut_um_inv", 2.1))),
         ("33_t5_aniso_dDc_high", mut(4, lambda d: d["summary"].__setitem__("dDc_aniso_50ps_max", 1.42))),
         ("34_cpp_t4_kc15_perturb", mut(6, lambda d: d["t4"].__setitem__("kc_15nm_um_inv", d["t4"]["kc_15nm_um_inv"] * 1.001))),
+        ("35_t4_cons_open_sub_nonzero", mut(3, lambda d: d["summary"].__setitem__("cons_open_max_T_sub_barrier", 1e-3))),
+        ("36_t5_h1_withdrawn_dropped", mut(4, lambda d: [h.__setitem__("status", "Supported") for h in d["hypothesis_matrix"] if h["id"] == "H1"])),
+        ("37_cpp_t4_openT_perturb", mut(6, lambda d: d["t4"].__setitem__("cons_open_T_25nm_k3p015", d["t4"]["cons_open_T_25nm_k3p015"] * 1.001))),
     ]
     for name, fn in tests:
         expect_reject(name, fn)
 
-    # 35: manifest SHA-256 tamper in temporary copy
+    # 38: manifest SHA-256 tamper in temporary copy
     def manifest_tamper() -> None:
         with tempfile.TemporaryDirectory() as td:
             tr = Path(td) / "repo"
@@ -104,7 +107,7 @@ def main() -> None:
             target.write_bytes(target.read_bytes() + b" ")
             V.check_manifest(tr)
 
-    expect_reject("35_manifest_sha256", manifest_tamper)
+    expect_reject("38_manifest_sha256", manifest_tamper)
     print(f"TAMPER_TESTS_PASSED={len(tests) + 1}/{len(tests) + 1}")
 
 

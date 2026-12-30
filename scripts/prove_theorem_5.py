@@ -201,8 +201,8 @@ def main() -> None:
     hypotheses = [
         {
             "id": "H0",
-            "mechanism": "Conservative paraxial barrier tunneling (prior #10558)",
-            "kc_vs_dDmax_25_60nm": "Rises +54.9% (2.92 -> 4.52 um^-1)",
+            "mechanism": "Conservative paraxial barrier escape (open-boundary transmission; prior #10558)",
+            "kc_vs_dDmax_25_60nm": "Open-boundary k_T50 rises +54.9% (2.917 -> 4.517 um^-1, tracking k_bar)",
             "kc_vs_q": "q^-1/2 (below dD_c)",
             "wall_emission_ring": "None (over-barrier escape only)",
             "status": "Falsified by Busley 2022 supplement",
@@ -210,10 +210,10 @@ def main() -> None:
         {
             "id": "H1",
             "mechanism": "Turning-point access to height-gated mirror loss (dD >= dD_c, input parameter; L_rt ~ 0.5-3% unmeasured gap)",
-            "kc_vs_dDmax_25_60nm": "Flat plateau k_cut/k_c ~ 1 (absolute k_c is an input: 2.26-3.45 um^-1 for dD_c = 15-35 nm; [2.87, 3.05] 1D / [2.90, 3.19] 2D at dD_c = 25 nm)",
-            "kc_vs_q": "q^-1/2 (Kurtscheid 2020 CRD flat to 18 nm / 30 ppm at 20 nm is too small by 9.1x for Gamma_th; Kleebank q=8, 27 nm overlaps barrier top)",
+            "kc_vs_dDmax_25_60nm": "Flat plateau k_cut/k_c ~ 1 by construction (k_c = sqrt(2 m alpha_V dD_c)/hbar shifts 2.26-3.45 um^-1 for dD_c = 15-35 nm)",
+            "kc_vs_q": "q^-1/2 (fails out-of-sample tests: Kurtscheid 30 ppm gives 0 hits / 9.1x shortfall; 18/20 nm transfers -15%/-11%; Vretenar 45 nm +29.5%; Kleebank 27 nm -9.9%, no >27 nm sweep; 15 nm double well lies below threshold)",
             "wall_emission_ring": "Localized at contour dD(x,y) = dD_c (inward of wall crest for dD_max > dD_c)",
-            "status": "Conditional candidate explaining plateau flatness & corner-mixing circularity (dD_c & L_rt not independently fixed)",
+            "status": "WITHDRAWN as a supported result (Rev 2): unvalidated hypothesis only; k_cut ~ k_c by construction and no independent above-threshold test passes",
         },
         {
             "id": "H2",

@@ -151,547 +151,134 @@
       }
     }
   ],
-  "conservative": [
+  "conservative_open_boundary": [
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.9999999994626473,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9964253615100193,
       "dD_max_nm": 15,
-      "k_bar_um_inv": 2.258121883589205,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.333333333244599,
-          "k_mode": 1.5151298801348758,
-          "survival_branch_ratio": 0.8571428571461168
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333661295,
-          "k_mode": 1.9920935393084145,
-          "survival_branch_ratio": 0.8571428571416524
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.333333333443365,
-          "k_mode": 2.5124737301287907,
-          "survival_branch_ratio": 0.8571428571388152
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.3333333333107373,
-          "k_mode": 2.803073347394409,
-          "survival_branch_ratio": 0.8571428571436872
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.333333333391765,
-          "k_mode": 3.0005934899005218,
-          "survival_branch_ratio": 0.8571428571407107
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.3333333333636848,
-          "k_mode": 3.205339967376613,
-          "survival_branch_ratio": 0.8571428571417422
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.333333333324665,
-          "k_mode": 3.499895346757385,
-          "survival_branch_ratio": 0.8571428571431756
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.3333333333465562,
-          "k_mode": 4.016835351270657,
-          "survival_branch_ratio": 0.8571428571423714
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": 21474.790520250503,
+      "k_T50_um_inv": 2.2599304116737375,
+      "k_bar_um_inv": 2.258121883589206,
+      "k_cut_Gth_um_inv": 2.258123713351649,
+      "max_unitarity_err": 2.220446049250313e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.9999991818501256,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9971924690668656,
       "dD_max_nm": 20,
-      "k_bar_um_inv": 2.607454554706424,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.333333333336323,
-          "k_mode": 1.4651334397070255,
-          "survival_branch_ratio": 0.8571428571427473
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333321704,
-          "k_mode": 1.9700184493895312,
-          "survival_branch_ratio": 0.8571428571429
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.333333333333333,
-          "k_mode": 2.4825389965562956,
-          "survival_branch_ratio": 0.8571428571428572
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.3333333333310504,
-          "k_mode": 2.791964691931579,
-          "survival_branch_ratio": 0.857142857142941
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.3333333333587185,
-          "k_mode": 2.989281816854412,
-          "survival_branch_ratio": 0.8571428571419246
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.3333333333333224,
-          "k_mode": 3.2098023036900734,
-          "survival_branch_ratio": 0.8571428571428577
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.3333333333333415,
-          "k_mode": 3.484344037045711,
-          "survival_branch_ratio": 0.8571428571428569
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.3333333333122854,
-          "k_mode": 4.020778617691259,
-          "survival_branch_ratio": 0.8571428571436303
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": 14101.865992141173,
+      "k_T50_um_inv": 2.6091287950916744,
+      "k_bar_um_inv": 2.6074545547064254,
+      "k_cut_Gth_um_inv": 2.607455825014788,
+      "max_unitarity_err": 4.440892098500626e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.9999052677293855,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9975219810007043,
       "dD_max_nm": 23,
-      "k_bar_um_inv": 2.796183495961624,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.333333333333289,
-          "k_mode": 1.4753976552250543,
-          "survival_branch_ratio": 0.8571428571428588
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.33333333333336,
-          "k_mode": 1.9879857936721514,
-          "survival_branch_ratio": 0.8571428571428562
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.333333333345679,
-          "k_mode": 2.521234432862135,
-          "survival_branch_ratio": 0.8571428571424036
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.333333333167922,
-          "k_mode": 2.8091532218189115,
-          "survival_branch_ratio": 0.8571428571489335
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.3333333332569985,
-          "k_mode": 2.9873147952360872,
-          "survival_branch_ratio": 0.8571428571456612
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.3333333334059168,
-          "k_mode": 3.2169162614225812,
-          "survival_branch_ratio": 0.8571428571401908
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.3333333333175847,
-          "k_mode": 3.5136969099589295,
-          "survival_branch_ratio": 0.8571428571434356
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.3333333332941604,
-          "k_mode": 3.99342542487729,
-          "survival_branch_ratio": 0.8571428571442962
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": 9321.066029837584,
+      "k_T50_um_inv": 2.7977944639413694,
+      "k_bar_um_inv": 2.796183495961625,
+      "k_cut_Gth_um_inv": 2.796184558787356,
+      "max_unitarity_err": 3.3306690738754696e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.9960022204243749,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9977053794931625,
       "dD_max_nm": 25,
-      "k_bar_um_inv": 2.9152228162825047,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.333333333333318,
-          "k_mode": 1.4813547846945616,
-          "survival_branch_ratio": 0.8571428571428578
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333333375,
-          "k_mode": 1.998157474549443,
-          "survival_branch_ratio": 0.8571428571428571
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.3333333333333033,
-          "k_mode": 2.4765126882684547,
-          "survival_branch_ratio": 0.8571428571428583
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.3333333333378046,
-          "k_mode": 2.782217928418417,
-          "survival_branch_ratio": 0.857142857142693
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.3333333333764874,
-          "k_mode": 3.0048956532365554,
-          "survival_branch_ratio": 0.8571428571412719
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.3333333333195783,
-          "k_mode": 3.206746370676336,
-          "survival_branch_ratio": 0.8571428571433624
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.3333333333017046,
-          "k_mode": 3.4859526710034423,
-          "survival_branch_ratio": 0.857142857144019
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.3333333334284605,
-          "k_mode": 3.99105108119677,
-          "survival_branch_ratio": 0.8571428571393628
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": 5555.758293037341,
+      "k_T50_um_inv": 2.9167966888860635,
+      "k_bar_um_inv": 2.9152228162825056,
+      "k_cut_Gth_um_inv": 2.915223771543042,
+      "max_unitarity_err": 2.220446049250313e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.0,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9978660628577556,
       "dD_max_nm": 27,
-      "k_bar_um_inv": 3.0295884199111973,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.3333333333333433,
-          "k_mode": 1.4867532478503698,
-          "survival_branch_ratio": 0.8571428571428568
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333333557,
-          "k_mode": 2.0072386919369305,
-          "survival_branch_ratio": 0.8571428571428563
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.3333333333623396,
-          "k_mode": 2.4917870662026878,
-          "survival_branch_ratio": 0.8571428571417916
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.3333333333028676,
-          "k_mode": 2.8075729506295963,
-          "survival_branch_ratio": 0.8571428571439763
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.3333333332188593,
-          "k_mode": 3.017158794097978,
-          "survival_branch_ratio": 0.8571428571470623
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.333333333411683,
-          "k_mode": 3.2078578666913566,
-          "survival_branch_ratio": 0.8571428571399791
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.333333333380025,
-          "k_mode": 3.49972420202396,
-          "survival_branch_ratio": 0.857142857141142
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.333333333260017,
-          "k_mode": 3.9902902980544064,
-          "survival_branch_ratio": 0.8571428571455504
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": -0.0,
+      "k_T50_um_inv": 3.031128499727373,
+      "k_bar_um_inv": 3.029588419911198,
+      "k_cut_Gth_um_inv": 3.0295892854010678,
+      "max_unitarity_err": 2.220446049250313e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.0,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9980729255857761,
       "dD_max_nm": 30,
-      "k_bar_um_inv": 3.193466593263333,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.333333333333322,
-          "k_mode": 1.4940005440938315,
-          "survival_branch_ratio": 0.8571428571428577
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333333455,
-          "k_mode": 2.019251914098616,
-          "survival_branch_ratio": 0.8571428571428568
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.333333333333327,
-          "k_mode": 2.5113120982053383,
-          "survival_branch_ratio": 0.8571428571428573
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.3333333333333366,
-          "k_mode": 2.7742994141907307,
-          "survival_branch_ratio": 0.8571428571428571
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.333333333356005,
-          "k_mode": 3.0174584856662197,
-          "survival_branch_ratio": 0.8571428571420244
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.3333333333894646,
-          "k_mode": 3.200582270695387,
-          "survival_branch_ratio": 0.8571428571407952
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.3333333333313,
-          "k_mode": 3.5108986869052616,
-          "survival_branch_ratio": 0.8571428571429319
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.3333333336005375,
-          "k_mode": 4.011579434561504,
-          "survival_branch_ratio": 0.8571428571330415
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": -0.0,
+      "k_T50_um_inv": 3.1949611212681948,
+      "k_bar_um_inv": 3.193466593263334,
+      "k_cut_Gth_um_inv": 3.193467349142204,
+      "max_unitarity_err": 2.220446049250313e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.0,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9983490715752354,
       "dD_max_nm": 35,
-      "k_bar_um_inv": 3.44933815332793,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.3333333333339796,
-          "k_mode": 1.5043335991491822,
-          "survival_branch_ratio": 0.8571428571428333
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.33333333332946,
-          "k_mode": 2.0360782444520438,
-          "survival_branch_ratio": 0.8571428571429994
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.3333333333333353,
-          "k_mode": 2.4679821393616725,
-          "survival_branch_ratio": 0.8571428571428571
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.3333333333333335,
-          "k_mode": 2.809057150007522,
-          "survival_branch_ratio": 0.8571428571428572
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.3333333333116424,
-          "k_mode": 3.003636358730795,
-          "survival_branch_ratio": 0.857142857143654
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.3333333333248705,
-          "k_mode": 3.188065738027307,
-          "survival_branch_ratio": 0.857142857143168
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.333333333266468,
-          "k_mode": 3.5042721490801614,
-          "survival_branch_ratio": 0.8571428571453135
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.333333333283531,
-          "k_mode": 4.006458097820185,
-          "survival_branch_ratio": 0.8571428571446866
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": -0.0,
+      "k_T50_um_inv": 3.4507675528595003,
+      "k_bar_um_inv": 3.4493381533279317,
+      "k_cut_Gth_um_inv": 3.449338772963361,
+      "max_unitarity_err": 4.440892098500626e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.0,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9985638521565537,
       "dD_max_nm": 40,
-      "k_bar_um_inv": 3.6874975945373247,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.3333333333334405,
-          "k_mode": 1.5130518026802817,
-          "survival_branch_ratio": 0.8571428571428533
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333333384,
-          "k_mode": 1.9750361788558048,
-          "survival_branch_ratio": 0.8571428571428569
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.333333333334687,
-          "k_mode": 2.4879782887315347,
-          "survival_branch_ratio": 0.8571428571428075
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.3333333331260833,
-          "k_mode": 2.767790037644516,
-          "survival_branch_ratio": 0.8571428571504704
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.333333333353776,
-          "k_mode": 2.9705070070474577,
-          "survival_branch_ratio": 0.8571428571421063
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.3333333333630684,
-          "k_mode": 3.2294671225454583,
-          "survival_branch_ratio": 0.8571428571417649
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.3333333333294872,
-          "k_mode": 3.5269855045016234,
-          "survival_branch_ratio": 0.8571428571429984
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.333333333251333,
-          "k_mode": 3.989786335369501,
-          "survival_branch_ratio": 0.8571428571458695
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": -0.0,
+      "k_T50_um_inv": 3.6888720695320645,
+      "k_bar_um_inv": 3.687497594537326,
+      "k_cut_Gth_um_inv": 3.687498115866064,
+      "max_unitarity_err": 2.220446049250313e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.0,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9987353909016454,
       "dD_max_nm": 45,
-      "k_bar_um_inv": 3.911181832059637,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.333333333332376,
-          "k_mode": 1.5205806674310873,
-          "survival_branch_ratio": 0.8571428571428924
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333333264,
-          "k_mode": 1.9862510982710424,
-          "survival_branch_ratio": 0.8571428571428573
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.333333333333343,
-          "k_mode": 2.504751489049225,
-          "survival_branch_ratio": 0.8571428571428568
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.333333333333247,
-          "k_mode": 2.788717182756302,
-          "survival_branch_ratio": 0.8571428571428603
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.3333333333333925,
-          "k_mode": 2.995318639290953,
-          "survival_branch_ratio": 0.857142857142855
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.33333333333043,
-          "k_mode": 3.195860782101384,
-          "survival_branch_ratio": 0.8571428571429638
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.3333333333216264,
-          "k_mode": 3.513800942746812,
-          "survival_branch_ratio": 0.8571428571432873
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.3333333333630972,
-          "k_mode": 3.9926995369851737,
-          "survival_branch_ratio": 0.8571428571417637
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": -0.0,
+      "k_T50_um_inv": 3.91250903255378,
+      "k_bar_um_inv": 3.9111818320596377,
+      "k_cut_Gth_um_inv": 3.9111822795103093,
+      "max_unitarity_err": 0.0
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.0,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.9988753036734757,
       "dD_max_nm": 50,
-      "k_bar_um_inv": 4.122747644126208,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.333333333333284,
-          "k_mode": 1.5271983748997484,
-          "survival_branch_ratio": 0.857142857142859
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333345196,
-          "k_mode": 1.9960314552079232,
-          "survival_branch_ratio": 0.8571428571428136
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.333333333335067,
-          "k_mode": 2.5191770184663187,
-          "survival_branch_ratio": 0.8571428571427935
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.3333333333177593,
-          "k_mode": 2.806494915793398,
-          "survival_branch_ratio": 0.8571428571434292
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.333333333333313,
-          "k_mode": 3.016120555484097,
-          "survival_branch_ratio": 0.8571428571428579
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.333333333333344,
-          "k_mode": 3.220331948357524,
-          "survival_branch_ratio": 0.8571428571428568
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.3333333333333335,
-          "k_mode": 3.483152820562145,
-          "survival_branch_ratio": 0.8571428571428572
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.3333333333333366,
-          "k_mode": 4.015239900599488,
-          "survival_branch_ratio": 0.8571428571428571
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": -0.0,
+      "k_T50_um_inv": 4.124033499350798,
+      "k_bar_um_inv": 4.12274764412621,
+      "k_cut_Gth_um_inv": 4.122748034275849,
+      "max_unitarity_err": 4.440892098500626e-16
     },
     {
-      "E_cut_kBT": null,
+      "T_at_k3p0": 0.0,
+      "T_sub_kbar_minus_0p01": 0.0,
+      "T_sup_kbar_plus_0p10": 0.99908909137845,
       "dD_max_nm": 60,
-      "k_bar_um_inv": 4.51624376717841,
-      "k_cut_3g0_um_inv": null,
-      "k_cut_um_inv": null,
-      "probes": {
-        "1.5": {
-          "gamma_ns_inv": 3.3333333333331687,
-          "k_mode": 1.5384125575819143,
-          "survival_branch_ratio": 0.8571428571428632
-        },
-        "2.0": {
-          "gamma_ns_inv": 3.3333333333332877,
-          "k_mode": 2.0124595659261866,
-          "survival_branch_ratio": 0.8571428571428589
-        },
-        "2.5": {
-          "gamma_ns_inv": 3.3333333333347137,
-          "k_mode": 2.468706332040983,
-          "survival_branch_ratio": 0.8571428571428065
-        },
-        "2.8": {
-          "gamma_ns_inv": 3.333333333313906,
-          "k_mode": 2.8355613129431525,
-          "survival_branch_ratio": 0.8571428571435709
-        },
-        "3.0": {
-          "gamma_ns_inv": 3.3333333333333446,
-          "k_mode": 2.978839281813634,
-          "survival_branch_ratio": 0.8571428571428568
-        },
-        "3.2": {
-          "gamma_ns_inv": 3.3333333333333455,
-          "k_mode": 3.189907023640403,
-          "survival_branch_ratio": 0.8571428571428568
-        },
-        "3.5": {
-          "gamma_ns_inv": 3.3333333333333526,
-          "k_mode": 3.5307723098593153,
-          "survival_branch_ratio": 0.8571428571428565
-        },
-        "4.0": {
-          "gamma_ns_inv": 3.33333333333309,
-          "k_mode": 3.9811888687134953,
-          "survival_branch_ratio": 0.857142857142866
-        }
-      }
+      "gamma_esc_k3p0_ns_inv": -0.0,
+      "k_T50_um_inv": 4.517460202564225,
+      "k_bar_um_inv": 4.516243767178412,
+      "k_cut_Gth_um_inv": 4.516244074736143,
+      "max_unitarity_err": 4.440892098500626e-16
     }
   ],
+  "conservative_open_boundary_cpp_anchors": {
+    "T_25nm_k2p905": 0.0,
+    "T_25nm_k3p015": 0.997687115897068,
+    "T_60nm_k4p616": 0.9990798660067448
+  },
   "dDc_sensitivity_envelope": {
     "by_dDc_1pct": {
       "15nm": [
@@ -10078,7 +9665,15 @@
     }
   ],
   "summary": {
-    "conservative_cutoff_hits": 0,
+    "cons_open_T50_25nm_vs_kbar_pct": 0.053988072361654815,
+    "cons_open_kGth_25_to_60_gain_pct": 54.91929363438448,
+    "cons_open_kGth_25nm": 2.915223771543042,
+    "cons_open_kGth_60nm": 4.516244074736143,
+    "cons_open_kT50_25_to_60_gain_pct": 54.87744551333338,
+    "cons_open_kT50_25nm": 2.9167966888860635,
+    "cons_open_kT50_60nm": 4.517460202564225,
+    "cons_open_max_T_sub_barrier": 0.0,
+    "cons_open_max_unitarity_err": 4.440892098500626e-16,
     "dDc_15_to_35_k35_60_max": 3.5307747145998696,
     "dDc_15_to_35_k35_60_min": 2.326576762476849,
     "dDc_15nm_k35_60_range": [

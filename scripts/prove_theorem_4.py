@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Theorem 4: Full non-Hermitian complex-potential 1D Schrodinger eigensolve
-and exact piecewise-constant 2x2 complex transfer-matrix scattering calculation
-(capturing quantum Zeno reflection) for PC-1567.
+"""Theorem 4: Open-boundary conservative barrier transmission, full non-Hermitian
+complex-potential 1D Schrodinger eigensolve for exclusions (slope-gated, gentle ramp)
+and diagnostic sensitivity/out-of-sample tests of the withdrawn height-gated-loss
+hypothesis (H1), plus exact single-wall complex Riccati scattering (quantum Zeno
+reflection) for PC-1567.
 """
 from __future__ import annotations
 
@@ -76,9 +78,7 @@ def solve_nonherm(
     hp = h_profile(x, L, dD_max_nm, sigma)
     V = alpha_v * hp
 
-    if mode == "conservative":
-        gp = np.full(N, gamma0_s)
-    elif mode == "height_step":
+    if mode == "height_step":
         gw = -math.log(1.0 - L_rt) / t_rt
         gp = gamma0_s + gw * 0.5 * (1.0 + np.tanh((hp - dD_c_nm * 1.0e-9) / (smooth_nm * 1.0e-9)))
     elif mode == "kurtscheid_ramp":
@@ -136,6 +136,99 @@ def solve_nonherm(
         "E_cut_kBT": E_cut_kBT,
         "k_cut_3g0_um_inv": k_cut_3g0,
         "probes": probes,
+    }
+
+
+def open_boundary_conservative_T(
+    k_um: float,
+    dD_max_nm: float,
+    w1090_um: float = 3.7,
+    n_slices: int = 320,
+) -> dict[str, float]:
+    """Exact open-boundary transmission for a purely real conservative erf wall.
+
+    Uses outgoing-wave radiation boundary condition Z_R = i*k_R at x -> +inf and
+    backward O(1)-conditioned Riccati propagation (zero artificial loss gamma_w = 0).
+    Replaces the tautological closed-grid uniform-gamma_0 eigenvalue test.
+    """
+    k_in = k_um * 1.0e6
+    E = HBAR * HBAR * k_in * k_in / (2.0 * M_PH)
+    sigma = sigma_from_w1090(w1090_um)
+    xs = np.linspace(-8.0e-6, 8.0e-6, n_slices + 1)
+    dx = float(xs[1] - xs[0])
+    xm = 0.5 * (xs[:-1] + xs[1:])
+    hp = 0.5 * dD_max_nm * 1.0e-9 * (1.0 + erf(xm / (math.sqrt(2.0) * sigma)))
+    V = ALPHA_V * hp
+
+    V_R = ALPHA_V * dD_max_nm * 1.0e-9
+    k_R = np.sqrt(2.0 * M_PH * (E - V_R) / (HBAR * HBAR) + 0j)
+    if k_R.imag < 0 or (k_R.imag == 0 and k_R.real < 0):
+        k_R = -k_R
+
+    Z = 1j * k_R
+    for j in range(n_slices - 1, -1, -1):
+        qj = np.sqrt(2.0 * M_PH * (E - V[j]) / (HBAR * HBAR) + 0j)
+        if qj.imag < 0 or (qj.imag == 0 and qj.real < 0):
+            qj = -qj
+        z_arg = qj * dx
+        if z_arg.imag > 20.0:
+            Z = 1j * qj
+        else:
+            t_v = np.tan(z_arg)
+            Z = qj * (Z + qj * t_v) / (qj - Z * t_v)
+
+    den = 1j * k_in + Z
+    T = float(max(0.0, (4.0 * k_in * Z.imag) / (den.real * den.real + den.imag * den.imag)))
+    r = (1j * k_in - Z) / den
+    R = float(abs(r) ** 2)
+    return {"k_um_inv": k_um, "T": T, "R": R, "unitarity_err": abs(R + T - 1.0)}
+
+
+def solve_open_boundary_conservative(
+    dD_max_nm: float,
+    L_um: float = 40.0,
+    w1090_um: float = 3.7,
+    n_slices: int = 320,
+) -> dict[str, float]:
+    """Compute open-boundary T=0.5 and Gamma_0+Gamma_esc=Gamma_th thresholds."""
+    L = L_um * 1.0e-6
+    k_bar = math.sqrt(2.0 * M_PH * ALPHA_V * dD_max_nm * 1.0e-9) / HBAR * 1.0e-6
+
+    def bisect(mode: str) -> float:
+        lo, hi = k_bar, k_bar + 0.5
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            T_val = open_boundary_conservative_T(mid, dD_max_nm, w1090_um=w1090_um, n_slices=n_slices)["T"]
+            if mode == "T50":
+                ok = T_val >= 0.5
+            else:
+                v_perp = HBAR * (mid * 1.0e6) / M_PH
+                T_cap = min(T_val, 1.0 - 1.0e-15)
+                gam_esc = -(v_perp / L) * math.log(1.0 - T_cap)
+                ok = (GAMMA0 + gam_esc) >= GAMMA_TH
+            if ok:
+                hi = mid
+            else:
+                lo = mid
+        return 0.5 * (lo + hi)
+
+    k_t50 = bisect("T50")
+    k_gth = bisect("Gth")
+    sub = open_boundary_conservative_T(k_bar - 0.01, dD_max_nm, w1090_um=w1090_um, n_slices=n_slices)
+    sup = open_boundary_conservative_T(k_bar + 0.10, dD_max_nm, w1090_um=w1090_um, n_slices=n_slices)
+    k3 = open_boundary_conservative_T(3.0, dD_max_nm, w1090_um=w1090_um, n_slices=n_slices)
+    v3 = HBAR * 3.0e6 / M_PH
+    gam_esc_k3_ns = (-(v3 / L) * math.log(1.0 - min(k3["T"], 1.0 - 1.0e-15))) * 1.0e-9
+    return {
+        "dD_max_nm": dD_max_nm,
+        "k_bar_um_inv": k_bar,
+        "k_T50_um_inv": k_t50,
+        "k_cut_Gth_um_inv": k_gth,
+        "T_sub_kbar_minus_0p01": sub["T"],
+        "T_sup_kbar_plus_0p10": sup["T"],
+        "T_at_k3p0": k3["T"],
+        "gamma_esc_k3p0_ns_inv": gam_esc_k3_ns,
+        "max_unitarity_err": max(sub["unitarity_err"], sup["unitarity_err"], k3["unitarity_err"]),
     }
 
 
@@ -200,8 +293,13 @@ def main() -> None:
 
     heights = [15, 20, 23, 25, 27, 30, 35, 40, 45, 50, 60]
 
-    # 1. Conservative baseline
-    conservative = [solve_nonherm(h, "conservative") for h in heights]
+    # 1. Exact open-boundary conservative barrier transmission (replaces closed-grid uniform-gamma_0 tautology)
+    conservative_open = [solve_open_boundary_conservative(h) for h in heights]
+    cons_cpp_anchors = {
+        "T_25nm_k2p905": open_boundary_conservative_T(2.905, 25.0)["T"],
+        "T_25nm_k3p015": open_boundary_conservative_T(3.015, 25.0)["T"],
+        "T_60nm_k4p616": open_boundary_conservative_T(4.616, 60.0)["T"],
+    }
 
     # 2. Height-gated step loss across L_rt sweep (0.05% .. 10%)
     height_lrt_sweep = {}
@@ -240,8 +338,8 @@ def main() -> None:
         key = f"{L_rt * 100:.1f}pct"
         zeno_check[key] = [single_wall_reflection_tmm(ku, 40.0, L_rt) for ku in [2.5, 2.8, 2.9, 3.0, 3.2, 3.5, 4.0]]
 
-    # 10. Revision 1: Full dD_c sensitivity envelope (showing dD_c sets the absolute k_0 scale
-    #     while normalized plateau flatness k_cut/k_c is structural across all dD_c)
+    # 10. Diagnostic dD_c sensitivity envelope (shows dD_c sets k_c by construction;
+    #     height-gated-loss model H1 is withdrawn as a supported result in Revision 2)
     ddc_grid = [15.0, 18.0, 20.0, 25.0, 30.0, 35.0, 45.0]
     ddc_heights = [20.0, 23.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 60.0]
     ddc_sensitivity_1pct = {}
@@ -368,7 +466,9 @@ def main() -> None:
     row_35 = [r for r in ddc_summary_rows if r["dD_c_nm"] == 35.0][0]
     row_45 = [r for r in ddc_summary_rows if r["dD_c_nm"] == 45.0][0]
 
-    # Verify pinning flatness metric: max_k / min_k - 1 across [25, 60] nm
+    # Verify pinning flatness metric (diagnostic) and open-boundary conservative barrier rise
+    c_25 = [r for r in conservative_open if r["dD_max_nm"] == 25][0]
+    c_60 = [r for r in conservative_open if r["dD_max_nm"] == 60][0]
     summary = {
         "height_1pct_k_min": min(h1_25_60),
         "height_1pct_k_max": max(h1_25_60),
@@ -382,7 +482,15 @@ def main() -> None:
         "slope_1pct_k_at_25": sl_25_60[0],
         "slope_1pct_k_at_60": sl_25_60[-1],
         "slope_1pct_drop_pct": (sl_25_60[-1] / sl_25_60[0] - 1.0) * 100.0,
-        "conservative_cutoff_hits": sum(1 for r in conservative if r["k_cut_um_inv"] is not None),
+        "cons_open_kT50_25nm": c_25["k_T50_um_inv"],
+        "cons_open_kT50_60nm": c_60["k_T50_um_inv"],
+        "cons_open_kT50_25_to_60_gain_pct": (c_60["k_T50_um_inv"] / c_25["k_T50_um_inv"] - 1.0) * 100.0,
+        "cons_open_kGth_25nm": c_25["k_cut_Gth_um_inv"],
+        "cons_open_kGth_60nm": c_60["k_cut_Gth_um_inv"],
+        "cons_open_kGth_25_to_60_gain_pct": (c_60["k_cut_Gth_um_inv"] / c_25["k_cut_Gth_um_inv"] - 1.0) * 100.0,
+        "cons_open_T50_25nm_vs_kbar_pct": (c_25["k_T50_um_inv"] / c_25["k_bar_um_inv"] - 1.0) * 100.0,
+        "cons_open_max_T_sub_barrier": max(r["T_sub_kbar_minus_0p01"] for r in conservative_open),
+        "cons_open_max_unitarity_err": max(r["max_unitarity_err"] for r in conservative_open),
         "height_1pct_below_25nm_hits": sum(1 for r in height_1pct_full if r["dD_max_nm"] < 25 and r["k_cut_um_inv"] is not None),
         "grid_conv_rel_span_pct": 100.0 * (max(g["k_cut_um_inv"] for g in grid_conv) - min(g["k_cut_um_inv"] for g in grid_conv)) / grid_conv[1]["k_cut_um_inv"],
         "zeno_k3p5_loss_1pct": zeno_check["1.0pct"][5]["loss_per_bounce"],
@@ -410,7 +518,8 @@ def main() -> None:
     result = {
         "schema": "pc-1567-t4/1",
         "summary": summary,
-        "conservative": conservative,
+        "conservative_open_boundary": conservative_open,
+        "conservative_open_boundary_cpp_anchors": cons_cpp_anchors,
         "height_1pct_full": height_1pct_full,
         "height_lrt_sweep": height_lrt_sweep,
         "kurtscheid_ramp": kurtscheid_ramp,
@@ -440,9 +549,11 @@ def main() -> None:
         },
     }
     out_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"T4_OK h1pct=[{summary['height_1pct_k_min']:.3f},{summary['height_1pct_k_max']:.3f}] "
+    print(f"T4_OK open_cons_T50=[{summary['cons_open_kT50_25nm']:.3f},{summary['cons_open_kT50_60nm']:.3f}] "
+          f"(+{summary['cons_open_kT50_25_to_60_gain_pct']:.2f}%) "
+          f"unit_err={summary['cons_open_max_unitarity_err']:.1e} "
+          f"h1pct=[{summary['height_1pct_k_min']:.3f},{summary['height_1pct_k_max']:.3f}] "
           f"dDc15_35=[{summary['dDc_15_to_35_k35_60_min']:.3f},{summary['dDc_15_to_35_k35_60_max']:.3f}] "
-          f"norm_hspan_max={summary['norm_plateau_max_half_rel_span_pct']:.2f}% "
           f"k30ppm_hits={kurt_30ppm_hits} k_kl25={summary['oos_kleebank_dDc25_k_um_inv']:.3f} "
           f"grid_span={summary['grid_conv_rel_span_pct']:.2f}%")
 
